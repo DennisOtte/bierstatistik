@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>twoandahalvehahn – Biertalk Statistik</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #EAA73A;
+    --gold-dark: #C8871A;
+    --gold-light: #F5C96A;
+    --black: #0F0C07;
+    --dark: #1A1208;
+    --mid: #2A1D0C;
+    --card: #231808;
+    --white: #FAFAF5;
+    --cream: #F2E8D0;
+    --muted: #8A7A60;
+    --green: #4CAF50;
+    --red: #E53935;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--cream); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; }
+
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(15,12,7,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(234,167,58,0.15); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold); letter-spacing: 1px; }
+  .nav-logo span { color: var(--cream); }
+  .nav-links { display: flex; gap: 24px; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--gold); }
+
+  .hero { position: relative; padding: 80px 32px 64px; text-align: center; overflow: hidden; }
+  .hero::before { content: 'BIERTALK'; position: absolute; font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 22vw, 260px); color: rgba(234,167,58,0.04); top: 50%; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; letter-spacing: 8px; }
+  .hero-tag { display: inline-block; border: 1px solid rgba(234,167,58,0.4); color: var(--gold); font-size: 11px; letter-spacing: 4px; text-transform: uppercase; padding: 5px 16px; border-radius: 20px; margin-bottom: 20px; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 10vw, 96px); line-height: 0.95; color: var(--white); letter-spacing: 2px; margin-bottom: 8px; }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero-sub { font-size: 15px; color: var(--muted); margin-top: 16px; }
+  .hero-divider { width: 48px; height: 2px; background: var(--gold); margin: 24px auto 0; border-radius: 2px; }
+
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+  section { padding: 64px 0; }
+  .section-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 32px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--white); letter-spacing: 2px; }
+  .section-count { font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  .section-line { flex: 1; height: 1px; background: rgba(234,167,58,0.12); }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: var(--card); border: 1px solid rgba(234,167,58,0.12); border-radius: 14px; padding: 24px 16px; text-align: center; transition: border-color 0.2s, transform 0.2s; }
+  .stat-card:hover { border-color: rgba(234,167,58,0.3); transform: translateY(-2px); }
+  .stat-n { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--gold); line-height: 1; margin-bottom: 4px; }
+  .stat-l { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+
+  /* TOP / FLOP */
+  .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 640px) { .tf-grid { grid-template-columns: 1fr; } }
+  .tf-section h3 { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .tf-section.top h3 { color: var(--green); }
+  .tf-section.flop h3 { color: var(--red); }
+  .tf-item { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid rgba(234,167,58,0.08); border-radius: 10px; padding: 13px 16px; margin-bottom: 8px; transition: border-color 0.2s; }
+  .tf-item:hover { border-color: rgba(234,167,58,0.25); }
+  .tf-rank { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--muted); min-width: 28px; text-align: center; }
+  .tf-info { flex: 1; }
+  .tf-name { font-size: 14px; font-weight: 500; color: var(--cream); line-height: 1.2; }
+  .tf-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tf-score { font-family: 'Bebas Neue', sans-serif; font-size: 26px; min-width: 36px; text-align: right; }
+  .tf-section.top .tf-score { color: var(--green); }
+  .tf-section.flop .tf-score { color: var(--red); }
+
+  /* TABLE */
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+  .search-box { flex: 1; min-width: 200px; background: var(--card); border: 1px solid rgba(234,167,58,0.2); color: var(--cream); padding: 9px 18px; border-radius: 24px; font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s; }
+  .search-box:focus { border-color: var(--gold); }
+  .search-box::placeholder { color: var(--muted); }
+  .sort-btns { display: flex; gap: 6px; }
+  .sort-btn { background: transparent; border: 1px solid rgba(234,167,58,0.2); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 11px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.18s; white-space: nowrap; }
+  .sort-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .sort-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(234,167,58,0.08); }
+
+  .beer-table { display: grid; gap: 6px; }
+  .beer-row { display: grid; grid-template-columns: 36px 1fr auto auto; align-items: center; gap: 12px; background: var(--card); border: 1px solid rgba(234,167,58,0.07); border-radius: 10px; padding: 12px 16px; transition: all 0.18s; }
+  .beer-row:hover { border-color: rgba(234,167,58,0.25); background: #2A1D0C; }
+  .row-num { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: rgba(234,167,58,0.3); text-align: center; }
+  .row-main .row-name { font-size: 14px; font-weight: 500; color: var(--cream); line-height: 1.2; }
+  .row-main .row-brewery { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .row-stil { display: inline-block; background: rgba(234,167,58,0.08); border: 1px solid rgba(234,167,58,0.15); color: rgba(234,167,58,0.7); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+  .row-score { font-family: 'Bebas Neue', sans-serif; font-size: 24px; text-align: right; min-width: 40px; }
+
+  /* STYLE FILTER */
+  .style-filter-wrap { margin-bottom: 16px; }
+  .style-filter-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+  .style-chip { background: transparent; border: 1px solid rgba(234,167,58,0.2); color: var(--muted); padding: 5px 12px; border-radius: 20px; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.18s; white-space: nowrap; }
+  .style-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .style-chip.active { background: rgba(234,167,58,0.15); border-color: var(--gold); color: var(--gold); font-weight: 600; }
+  .style-chip.all.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+  /* STYLE CHART */
+  .style-chart { display: grid; gap: 10px; }
+  .chart-row { display: grid; grid-template-columns: 190px 1fr 48px; align-items: center; gap: 12px; }
+  .chart-label { font-size: 11px; color: var(--muted); text-align: right; }
+  .chart-track { height: 18px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
+  .chart-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); animation: grow 0.9s cubic-bezier(0.16,1,0.3,1) forwards; transform-origin: left; transform: scaleX(0); }
+  @keyframes grow { to { transform: scaleX(1); } }
+  .chart-val { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); }
+
+  footer { border-top: 1px solid rgba(234,167,58,0.1); padding: 40px 32px; text-align: center; }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--gold); margin-bottom: 8px; }
+  .footer-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+
+  .s5{color:#4CAF50} .s45{color:#8BC34A} .s4{color:#EAA73A} .s35{color:#FF9800} .s3{color:#FF9800} .s25{color:#FF5722} .s2{color:#F44336} .s15{color:#E53935} .s1{color:#E53935} .s0{color:#B71C1C}
+
+  @media (max-width: 700px) {
+    .beer-row { grid-template-columns: 28px 1fr auto; }
+    .row-stil { display: none; }
+    nav { padding: 0 16px; }
+    .nav-links { display: none; }
+    .container { padding: 0 16px; }
+    .hero { padding: 48px 16px 40px; }
+    .chart-row { grid-template-columns: 110px 1fr 42px; }
+    .chart-label { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">two<span>and</span>ahalvehahn</div>
+  <ul class="nav-links">
+    <li><a href="#stats">Stats</a></li>
+    <li><a href="#topflop">Top & Flop</a></li>
+    <li><a href="#alle">Alle Biere</a></li>
+    <li><a href="#stile">Stile</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Podcast · Kategorie</div>
+  <h1>Bier<em>talk</em></h1>
+  <p class="hero-sub">Alle verkosteten Biere aus der Kategorie Biertalk</p>
+  <div class="hero-divider"></div>
+</div>
+
+<div class="container">
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="stats-grid" id="statsGrid"></div>
+  </section>
+
+  <!-- TOP & FLOP -->
+  <section id="topflop">
+    <div class="section-header">
+      <div class="section-title">Top & Flop</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="tf-grid">
+      <div class="tf-section top"><h3>🏆 Top 5</h3><div id="top5"></div></div>
+      <div class="tf-section flop"><h3>💀 Flop 5</h3><div id="flop5"></div></div>
+    </div>
+  </section>
+
+  <!-- ALL BEERS -->
+  <section id="alle">
+    <div class="section-header">
+      <div class="section-title">Alle Biere</div>
+      <div class="section-count" id="tableCount"></div>
+      <div class="section-line"></div>
+    </div>
+    <div class="controls">
+      <input class="search-box" type="text" id="searchInput" placeholder="Bier, Brauerei oder Stil suchen…" oninput="renderTable()">
+      <div class="sort-btns">
+        <button class="sort-btn active" id="btnRating" onclick="setSort('rating')">★ Wertung</button>
+        <button class="sort-btn" id="btnName" onclick="setSort('name')">A–Z</button>
+        <button class="sort-btn" id="btnNr" onclick="setSort('nr')"># Liste</button>
+      </div>
+    </div>
+    <div class="style-filter-wrap">
+      <div class="style-filter-chips" id="styleFilterChips"></div>
+    </div>
+    <div class="beer-table" id="beerTable"></div>
+  </section>
+
+  <!-- STYLE CHART -->
+  <section id="stile">
+    <div class="section-header">
+      <div class="section-title">Bierstile</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="style-chart" id="styleChart"></div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footer-logo">twoandahalvehahn</div>
+  <div class="footer-sub">Biertalk · Bewertungen auf einer Skala von 0–5</div>
+</footer>
+
+<script>
+const beers = [
+  // LIST 2 (Bewertungsliste)
+  {src:"L2",nr:1, name:"ÜberQuell Bambule Pils",            brauerei:"ÜberQuell",               stil:"Pils",                    rating:4},
+  {src:"L2",nr:2, name:"Crew Republic Fireside Red Ale",     brauerei:"Crew Republic",            stil:"Red Ale",                 rating:3.5},
+  {src:"L2",nr:3, name:"La Trappe Blond",                    brauerei:"La Trappe",                stil:"Trappist",                rating:5},
+  {src:"L2",nr:4, name:"Maisel & Friends Hopfenreiter",      brauerei:"Maisel & Friends",         stil:"Double IPA",              rating:5},
+  {src:"L2",nr:5, name:"Saison Dupont",                      brauerei:"Dupont",                   stil:"Saison",                  rating:5},
+  {src:"L2",nr:6, name:"BrewDog Punk IPA",                   brauerei:"BrewDog",                  stil:"IPA",                     rating:4},
+  {src:"L2",nr:7, name:"Ayinger Celebrator",                 brauerei:"Ayinger",                  stil:"Doppelbock",              rating:3.5},
+  {src:"L2",nr:8, name:"Grüner Grünerla Hell",               brauerei:"Grüner",                   stil:"Helles",                  rating:2},
+  {src:"L2",nr:9, name:"Kuehn Kunz Rosen Schrille Nacht",    brauerei:"Kuehn Kunz Rosen",         stil:"Ale",                     rating:3},
+  {src:"L2",nr:10,name:"Mongozo Mango",                      brauerei:"Mongozo",                  stil:"Fruchtbier",              rating:3.5},
+  {src:"L2",nr:11,name:"Mühlen Freibier",                    brauerei:"Mühlen",                   stil:"Alkoholfrei",             rating:3.5},
+  {src:"L2",nr:12,name:"Heineken 0.0",                       brauerei:"Heineken",                 stil:"Alkoholfrei",             rating:5},
+  {src:"L2",nr:13,name:"Brulo 5 Fruit Gose",                 brauerei:"Brulo",                    stil:"Alkoholfrei / Gose",      rating:4},
+  {src:"L2",nr:14,name:"Tsingtao Dragon Edition",            brauerei:"Tsingtao",                 stil:"Lager",                   rating:3.5},
+  {src:"L2",nr:15,name:"Kriek Boon Oude",                    brauerei:"Boon",                     stil:"Kriek / Lambic",          rating:3},
+  {src:"L2",nr:16,name:"Nepo Brewing Szosa",                 brauerei:"Nepo Brewing",             stil:"Hazy DIPA",               rating:5},
+  {src:"L2",nr:17,name:"Munich Brew Mafia Grizzy Bear",      brauerei:"Munich Brew Mafia",        stil:"Weizenbock",              rating:4},
+  {src:"L2",nr:18,name:"La Chouffe Blonde",                  brauerei:"La Chouffe",               stil:"Belgian Blond",           rating:4.5},
+  {src:"L2",nr:19,name:"Winterhuder Helles",                 brauerei:"Winterhuder",              stil:"Helles",                  rating:3},
+  {src:"L2",nr:20,name:"Guinness Extra Stout",               brauerei:"Guinness",                 stil:"Stout",                   rating:2.5},
+  {src:"L2",nr:21,name:"Alman's Helles",                     brauerei:"Alman's",                  stil:"Helles",                  rating:5},
+  {src:"L2",nr:22,name:"Maisel & Friends Hazy IPA",          brauerei:"Maisel & Friends",         stil:"Hazy IPA",                rating:5},
+  {src:"L2",nr:23,name:"Brauerei Strandbad Sleepy Bulldog",  brauerei:"Brauerei Strandbad",       stil:"Pale Ale",                rating:2},
+  {src:"L2",nr:24,name:"Hoppebräu NE Pale Ale",              brauerei:"Hoppebräu",                stil:"NE Pale Ale",             rating:3},
+  {src:"L2",nr:25,name:"Mönchshof Hell",                     brauerei:"Mönchshof",                stil:"Helles",                  rating:4.5},
+  {src:"L2",nr:26,name:"Finne Pils",                         brauerei:"Finne",                    stil:"Pils",                    rating:3},
+  {src:"L2",nr:27,name:"Britt Blanche",                      brauerei:"Britt",                    stil:"Blanche / Weizen",        rating:4.5},
+  {src:"L2",nr:28,name:"Hinano Tahiti",                      brauerei:"Hinano",                   stil:"Lager",                   rating:4},
+  {src:"L2",nr:29,name:"Lauterbacher Brotzeit Bier",         brauerei:"Lauterbacher",             stil:"Helles",                  rating:3.5},
+  {src:"L2",nr:30,name:"Kirin Ichiban",                      brauerei:"Kirin",                    stil:"Lager",                   rating:3},
+  {src:"L2",nr:31,name:"Reissdorf Dröppche",                 brauerei:"Reissdorf",                stil:"Kölsch",                  rating:3.5},
+  {src:"L2",nr:32,name:"Balg Belgian Wit",                   brauerei:"Balg",                     stil:"Witbier",                 rating:3.5},
+  {src:"L2",nr:33,name:"Delirium Tremens",                   brauerei:"Huyghe",                   stil:"Strong Blond",            rating:4},
+  {src:"L2",nr:34,name:"Maisel & Friends Taonga",            brauerei:"Maisel & Friends",         stil:"NZ IPA",                  rating:3.5},
+  {src:"L2",nr:35,name:"Ichnusa Non Filtrata",               brauerei:"Ichnusa",                  stil:"Lager",                   rating:2.5},
+  {src:"L2",nr:36,name:"La Trappe Quadrupel",                brauerei:"La Trappe",                stil:"Trappist",                rating:1},
+  {src:"L2",nr:37,name:"Two Chees White Mamba",              brauerei:"Two Chees",                stil:"Witbier",                 rating:3},
+  {src:"L2",nr:38,name:"Unfiltered (Alkoholfrei)",           brauerei:"Zero Labs",                stil:"Unfiltered",              rating:3.5},
+  {src:"L2",nr:39,name:"Futura Hell No Sugar (AF)",          brauerei:"Zero Labs",                stil:"Helles",                  rating:3},
+  {src:"L2",nr:40,name:"Future Pilsner (Alkoholfrei)",       brauerei:"Zero Labs",                stil:"Pils",                    rating:3.5},
+  {src:"L2",nr:41,name:"König Ludwig Weissbier",             brauerei:"König Ludwig",             stil:"Weissbier",               rating:5},
+  {src:"L2",nr:42,name:"Gotisch (Alkoholfrei)",              brauerei:"Gooische Bierbrouwerij",   stil:"Weizenbier",              rating:3},
+  {src:"L2",nr:43,name:"Radler",                             brauerei:"Mühlen Kölsch",            stil:"Radler",                  rating:5},
+  {src:"L2",nr:44,name:"Non Alcoholic IPA Playground",       brauerei:"Vandedtreek",              stil:"IPA",                     rating:5},
+  {src:"L2",nr:45,name:"Cornet Oaked Blond Non Alcoholic",   brauerei:"Cornet",                   stil:"Blond",                   rating:4},
+  // LIST 1 (Original Biertalk)
+  {src:"L1",nr:1, name:"Baltic Stout",                       brauerei:"Rügel Insel-Brauerei",    stil:"Baltic Stout",            rating:1},
+  {src:"L1",nr:2, name:"IPA",                                brauerei:"SweetWater",               stil:"IPA",                     rating:3},
+  {src:"L1",nr:3, name:"Cristall",                           brauerei:"Nolte",                    stil:"Kristallweizen",          rating:3},
+  {src:"L1",nr:4, name:"Moby Wit",                           brauerei:"Ratsherrn",                stil:"Belgian White Ale",       rating:4},
+  {src:"L1",nr:5, name:"Beer Cut With Peach",                brauerei:"Jubel",                    stil:"Fruchtbier",              rating:4},
+  {src:"L1",nr:6, name:"Gold",                               brauerei:"Perlenbach",               stil:"Lager",                   rating:0},
+  {src:"L1",nr:7, name:"Franz Josef",                        brauerei:"Hopfmeister",              stil:"Unfiltriertes Helles",    rating:3.5},
+  {src:"L1",nr:8, name:"költ",                               brauerei:"költ",                     stil:"Dark Ale",                rating:2.5},
+  {src:"L1",nr:9, name:"Blonde Légère",                      brauerei:"Gouyate",                  stil:"Blonde Légère",           rating:3},
+  {src:"L1",nr:10,name:"La Goudale",                         brauerei:"La Goudale",               stil:"Bière Blonde",            rating:4},
+  {src:"L1",nr:11,name:"Surfers Ale",                        brauerei:"Hopfmeister",              stil:"Golden Pale Ale",         rating:3},
+  {src:"L1",nr:12,name:"Pils naturtrüb",                     brauerei:"Kölner Zappes Brauerei",   stil:"Pils",                    rating:3.5},
+  {src:"L1",nr:13,name:"Landbier",                           brauerei:"Pott's",                   stil:"Landbier",                rating:3},
+  {src:"L1",nr:14,name:"Öl Mörk Lager",                     brauerei:"IKEA",                     stil:"Dark Lager",              rating:1.5},
+  {src:"L1",nr:15,name:"Bière de l'Ours",                   brauerei:"Bière de l'Ours",          stil:"Bio Blondes Ale",         rating:2.5},
+  {src:"L1",nr:16,name:"Ü-NN",                               brauerei:"Ü-NN",                     stil:"Alkoholfrei",             rating:2.5},
+  {src:"L1",nr:17,name:"Wiess",                              brauerei:"Gaffel",                   stil:"Kölsch/Weiss",            rating:4},
+  {src:"L1",nr:18,name:"Original",                           brauerei:"Pfaffen Bier",             stil:"Kölsch",                  rating:3.5},
+  {src:"L1",nr:19,name:"Born in the IPA",                    brauerei:"Husa",                     stil:"IPA",                     rating:3},
+  {src:"L1",nr:20,name:"Super Dupal IPA",                    brauerei:"Jopen",                    stil:"IPA",                     rating:2.5},
+  {src:"L1",nr:21,name:"Eulchen",                            brauerei:"Eulchen",                  stil:"Amber Ale",               rating:1},
+  {src:"L1",nr:22,name:"Uberdous (Triple Dry Hopped NEIPA)", brauerei:"Impfstoff",                stil:"NEIPA",                   rating:1.5},
+  {src:"L1",nr:23,name:"Bräu George",                        brauerei:"Gaffel",                   stil:"Kölsch mit Himbeere",     rating:3},
+  {src:"L1",nr:24,name:"Celebrator Doppelbock",              brauerei:"Ayinger",                  stil:"Doppelbock",              rating:2.5},
+  {src:"L1",nr:25,name:"Zoom Boom",                          brauerei:"Puhaste",                  stil:"Stout",                   rating:1},
+  {src:"L1",nr:26,name:"Perfect Moment IPA",                 brauerei:"Perfect Moment",           stil:"Westcoast IPA",           rating:3},
+  {src:"L1",nr:27,name:"Belohnbier",                         brauerei:"tooma",                    stil:"Lager",                   rating:2},
+  {src:"L1",nr:28,name:"Biri Waterkant",                     brauerei:"Brouwerij Tij",            stil:"Fruchtbier",              rating:3},
+  {src:"L1",nr:29,name:"Weihnachts-Bier",                    brauerei:"Flötzinger",               stil:"Weihnachtsbier",          rating:4},
+  {src:"L1",nr:30,name:"Bavaria Berlin Lager",               brauerei:"NOAM",                     stil:"Lager",                   rating:3.5},
+  {src:"L1",nr:31,name:"Hopfenboxer",                        brauerei:"Hopfenboxer",              stil:"Hazy IPA",                rating:3.5},
+  {src:"L1",nr:32,name:"Hell aus Rosenheim",                 brauerei:"Flötzinger",               stil:"Helles",                  rating:5},
+  {src:"L1",nr:33,name:"Starnberger Hell",                   brauerei:"Starnberger Brauhaus",     stil:"Helles",                  rating:3.5},
+  {src:"L1",nr:34,name:"Pühaste (Dose)",                     brauerei:"Puhaste",                  stil:"Hazy / Pale Ale",         rating:2},
+  {src:"L1",nr:35,name:"Matrosenschluck Weizen IPA",         brauerei:"Ratsherrn",                stil:"Weizen IPA",              rating:3.5},
+  {src:"L1",nr:36,name:"Lieber Waldi Helles",                brauerei:"Lieber Waldi",             stil:"Helles",                  rating:3},
+  {src:"L1",nr:37,name:"Citra Helles",                       brauerei:"Welde",                    stil:"Helles",                  rating:4},
+  {src:"L1",nr:38,name:"Guadalupe Mexican Lager",            brauerei:"Kraftpaule x Orca Bräu",  stil:"Mexican Lager",           rating:2.5},
+  {src:"L1",nr:39,name:"Lucky",                              brauerei:"Lucky",                    stil:"Lager",                   rating:2},
+  {src:"L1",nr:40,name:"Hamburger Lager",                    brauerei:"Hamburger Lager",          stil:"Lager",                   rating:3.5},
+  {src:"L1",nr:41,name:"Draught 0.0",                        brauerei:"Guinness",                 stil:"Stout (alkoholfrei)",     rating:5},
+  {src:"L1",nr:42,name:"Süpernova New England IPA",          brauerei:"Blauer Tapir",             stil:"NEIPA",                   rating:4},
+  {src:"L1",nr:43,name:"Katapult Pale Ale",                  brauerei:"Blauer Tapir",             stil:"Pale Ale",                rating:3},
+  {src:"L1",nr:44,name:"ALD IPA (Hazy IPA)",                 brauerei:"BrewDog",                  stil:"Hazy IPA",                rating:3},
+  {src:"L1",nr:45,name:"Hell",                               brauerei:"Brauerei Mittenwald",      stil:"Helles",                  rating:4.5},
+  {src:"L1",nr:46,name:"Baltika 9 Extra",                    brauerei:"Baltika",                  stil:"Strong Lager",            rating:3},
+  {src:"L1",nr:47,name:"Two and a Halve Hahn",               brauerei:"twoandahalvehahn",         stil:"Halve Wiess",             rating:5},
+  {src:"L1",nr:48,name:"Rott. Rider (Non Alcoholic IPA)",    brauerei:"ROTT.",                    stil:"IPA (alkoholfrei)",       rating:5},
+  {src:"L1",nr:49,name:"Jahrhundert Bier",                   brauerei:"Ayinger",                  stil:"Märzen/Helles",           rating:4.5},
+  {src:"L1",nr:50,name:"Pedigree Amber Ale",                 brauerei:"Marston's",                stil:"Amber Ale",               rating:2},
+  {src:"L1",nr:51,name:"Double Ambrée",                      brauerei:"Grimbergen",               stil:"Dubbel/Amber",            rating:4},
+  {src:"L1",nr:52,name:"Club Tropicana (Fruited Sour)",      brauerei:"Schwarze Rose / Protokoll",stil:"Fruited Sour",            rating:5},
+  {src:"L1",nr:53,name:"Dry Hopped Pilsener",                brauerei:"Ratsherrn",                stil:"Dry Hopped Pils",         rating:5},
+  {src:"L1",nr:54,name:"Pale Ale (West Coast Classic)",      brauerei:"BrewDog",                  stil:"West Coast Pale Ale",     rating:2},
+  {src:"L1",nr:55,name:"Hobgoblin Ruby",                     brauerei:"Wychwood",                 stil:"Ruby Red Ale",            rating:0},
+  {src:"L1",nr:56,name:"Dolden Hell",                        brauerei:"Riedenburger Brauhaus",    stil:"Helles",                  rating:2},
+  {src:"L1",nr:57,name:"Kölsch",                             brauerei:"Black Sand Brewery",       stil:"Kölsch",                  rating:3.5},
+  {src:"L1",nr:59,name:"Schuss",                             brauerei:"Sünner",                   stil:"Kölsch-Mix",              rating:4},
+  {src:"L1",nr:60,name:"Festbier",                           brauerei:"Giesinger",                stil:"Festbier",                rating:4},
+  {src:"L1",nr:61,name:"Oktoberfest Bier",                   brauerei:"Paulaner",                 stil:"Märzen/Festbier",         rating:4},
+  {src:"L1",nr:62,name:"Privatier Kater (DDH)",              brauerei:"Cool Cats Brewery",        stil:"Double Dry Hop IPA",      rating:3.5},
+  {src:"L1",nr:63,name:"Mi Plešemo Knöpfchen",               brauerei:"Cool Cats Brewery",        stil:"Hazy IPA",                rating:4.5},
+  {src:"L1",nr:64,name:"Hazy Jane",                          brauerei:"BrewDog",                  stil:"New England IPA",         rating:5},
+  {src:"L1",nr:65,name:"10 Years Lager",                     brauerei:"Craftwerk Brewing",        stil:"Lager",                   rating:3},
+  {src:"L1",nr:66,name:"Pale Ale",                           brauerei:"Maisel & Friends",         stil:"Pale Ale",                rating:5},
+  {src:"L1",nr:67,name:"Berliner Weisse",                    brauerei:"BRLO",                     stil:"Berliner Weisse",         rating:5},
+  {src:"L1",nr:68,name:"Superior Pilsner",                   brauerei:"Swinckels",                stil:"Pilsner",                 rating:2},
+  {src:"L1",nr:69,name:"Fruitage",                           brauerei:"Rodenbach",                stil:"Fruit Beer / Flemish Red",rating:3.5},
+  {src:"L1",nr:70,name:"Jackpot Hazy IPA",                   brauerei:"Crew Republic",            stil:"Hazy IPA",                rating:4.5},
+  {src:"L1",nr:71,name:"Citra Helles (Adventskal.)",         brauerei:"Welde",                    stil:"Helles",                  rating:4.5},
+  {src:"L1",nr:72,name:"Framboise",                          brauerei:"Lindemans",                stil:"Framboise Lambic",        rating:5},
+  {src:"L1",nr:73,name:"Hopfenstopfer Citra Ale",            brauerei:"Hopfenstopfer",            stil:"American Pale Ale",       rating:2},
+  {src:"L1",nr:74,name:"Session Lager",                      brauerei:"Craftwerk Brewing",        stil:"Session Lager",           rating:3},
+  {src:"L1",nr:75,name:"Pale Ale (Adventskal.)",             brauerei:"BRLO",                     stil:"Pale Ale",                rating:3},
+  {src:"L1",nr:76,name:"Kriek Boon",                         brauerei:"Boon",                     stil:"Kriek Lambic",            rating:5},
+  {src:"L1",nr:77,name:"Fränkisches Landbier",               brauerei:"Orca Bräu Nürnberg",      stil:"Landbier",                rating:2},
+  {src:"L1",nr:78,name:"Progusta India Pale Ale",            brauerei:"Braufactum",               stil:"IPA",                     rating:3},
+  {src:"L1",nr:79,name:"Trappist Dubbel",                    brauerei:"Westmalle",                stil:"Trappist Dubbel",         rating:4},
+  {src:"L1",nr:80,name:"Torpedo Extra IPA",                  brauerei:"Sierra Nevada",            stil:"IPA",                     rating:2},
+  // LIST 3 (Screenshots)
+  {src:"L3",nr:1, name:"Beerdrop (Bierpulver)",              brauerei:"Beerdrop",                 stil:"Bierpulver",              rating:0},
+  {src:"L3",nr:2, name:"La Bringue Blanche qui Déhanche",    brauerei:"Le Dilettante",            stil:"White Session IPA",       rating:4},
+  {src:"L3",nr:3, name:"Fastenbier",                         brauerei:"Gaffel",                   stil:"Fastenbier / Märzen",     rating:2.5},
+  {src:"L3",nr:4, name:"Floris Cactus",                      brauerei:"Huyghe",                   stil:"Belgian White Fruit Beer",rating:4.5},
+  {src:"L3",nr:5, name:"Goldie",                             brauerei:"Orca Bräu Nürnberg",      stil:"Fränkisches Lager",       rating:3.5},
+  {src:"L3",nr:6, name:"Orval",                              brauerei:"Orval",                    stil:"Trappist",                rating:3},
+  {src:"L3",nr:7, name:"Hazy IPA Special Edition (Designed by Lobster Robin)", brauerei:"Maisel & Friends", stil:"Hazy IPA",          rating:4.5},
+  {src:"L3",nr:8, name:"Maître Quad",                        brauerei:"Unbekannt",                stil:"Quadrupel",               rating:4},
+  {src:"L3",nr:9, name:"Meenzer Gutsje",                     brauerei:"Kuehn Kunz Rosen",         stil:"Obergärig, unfiltriert",  rating:4},
+  {src:"L3",nr:10,name:"Monkey Temple",                      brauerei:"Unbekannt",                stil:"Unbekannt",               rating:5},
+];
+
+let sortMode = 'rating';
+let activeStil = 'Alle';
+
+// Group similar styles into display categories
+const STIL_GROUPS = {
+  'IPA':         s => /\bipa\b|hazy.*ipa|double ipa|dipa|neipa|ne.*ipa|westcoast ipa|new england ipa|dry hopped pils/i.test(s),
+  'Helles':      s => /helles|hell\b/i.test(s),
+  'Lager':       s => /\blager\b|landbier|märzen|festbier|weihnacht|strong lager|session lager|mexican lager/i.test(s),
+  'Kölsch':      s => /kölsch|halve wiess/i.test(s),
+  'Weizen':      s => /weizen|weiss|weissbier|witbier|blanche|kristallweizen|belgian white/i.test(s),
+  'Pale Ale':    s => /pale ale|golden pale|american pale|bio blonde|bio blondes|west coast pale/i.test(s),
+  'Stout':       s => /stout/i.test(s),
+  'Trappist':    s => /trappist|dubbel|saison/i.test(s),
+  'Lambic':      s => /lambic|kriek|framboise|fruited sour|flemish|fruit beer/i.test(s),
+  'Fruchtbier':  s => /frucht|fruited|mango|peach|radler/i.test(s),
+  'Alkoholfrei': s => /alkoholfrei|non.alc|0\.0|alc\)|unfiltered/i.test(s),
+  'Sonstige':    () => true,
+};
+
+function getStilGroup(stil) {
+  for (const [group, fn] of Object.entries(STIL_GROUPS)) {
+    if (group === 'Sonstige') continue;
+    if (fn(stil)) return group;
+  }
+  return 'Sonstige';
+}
+
+function sc(r) {
+  const m={5:'s5',4.5:'s45',4:'s4',3.5:'s35',3:'s3',2.5:'s25',2:'s2',1.5:'s15',1:'s1',0:'s0'};
+  return m[r]||'s3';
+}
+
+function renderStats() {
+  const total = beers.length;
+  const avg = (beers.reduce((s,b)=>s+b.rating,0)/total).toFixed(1);
+  const fives = beers.filter(b=>b.rating===5).length;
+  const top = beers.filter(b=>b.rating>=4.5).length;
+  const flops = beers.filter(b=>b.rating<=1).length;
+  const styles = [...new Set(beers.map(b=>b.stil))].filter(s=>s!=='Unbekannt').length;
+  const braus = [...new Set(beers.map(b=>b.brauerei))].filter(s=>s!=='Unbekannt').length;
+  document.getElementById('statsGrid').innerHTML = [
+    {n:total,       l:'Biere getestet'},
+    {n:avg+' / 5',  l:'Ø Bewertung'},
+    {n:fives,       l:'Perfekte 5er'},
+    {n:top,         l:'Top-Biere ≥4.5'},
+    {n:flops,       l:'Flops ≤1'},
+    {n:styles,      l:'Bierstile'},
+    {n:braus,       l:'Brauereien'},
+  ].map(c=>`<div class="stat-card"><div class="stat-n">${c.n}</div><div class="stat-l">${c.l}</div></div>`).join('');
+}
+
+function renderTopFlop() {
+  // Sort by rating descending, then alphabetically for tiebreaking — no grouping, just rank 1–5
+  const byRating = [...beers].sort((a,b)=>b.rating-a.rating||a.name.localeCompare(b.name));
+  const byFlop   = [...beers].sort((a,b)=>a.rating-b.rating||a.name.localeCompare(b.name));
+
+  document.getElementById('top5').innerHTML = byRating.slice(0,5).map((b,i)=>`
+    <div class="tf-item">
+      <div class="tf-rank">${i+1}</div>
+      <div class="tf-info">
+        <div class="tf-name">${b.name}</div>
+        <div class="tf-meta">${b.brauerei} · ${b.stil}</div>
+      </div>
+      <div class="tf-score ${sc(b.rating)}">${b.rating}</div>
+    </div>`).join('');
+
+  document.getElementById('flop5').innerHTML = byFlop.slice(0,5).map((b,i)=>`
+    <div class="tf-item">
+      <div class="tf-rank">${i+1}</div>
+      <div class="tf-info">
+        <div class="tf-name">${b.name}</div>
+        <div class="tf-meta">${b.brauerei} · ${b.stil}</div>
+      </div>
+      <div class="tf-score ${sc(b.rating)}">${b.rating}</div>
+    </div>`).join('');
+}
+
+function renderStyleFilter() {
+  // Only show groups that have at least one beer
+  const used = new Set(beers.map(b => getStilGroup(b.stil)));
+  const groups = ['Alle', ...Object.keys(STIL_GROUPS).filter(g => used.has(g))];
+  document.getElementById('styleFilterChips').innerHTML = groups.map(g => `
+    <button class="style-chip ${g === 'Alle' ? 'all' : ''} ${g === activeStil ? 'active' : ''}"
+      onclick="setStilFilter('${g}')">${g}</button>`).join('');
+}
+
+function setStilFilter(g) {
+  activeStil = g;
+  renderStyleFilter();
+  renderTable();
+}
+
+function setSort(s) {
+  sortMode = s;
+  ['btnRating','btnName','btnNr'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById({rating:'btnRating',name:'btnName',nr:'btnNr'}[s]).classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let f = beers.filter(b => {
+    const matchQ = b.name.toLowerCase().includes(q) ||
+                   b.brauerei.toLowerCase().includes(q) ||
+                   b.stil.toLowerCase().includes(q);
+    const matchS = activeStil === 'Alle' || getStilGroup(b.stil) === activeStil;
+    return matchQ && matchS;
+  });
+  if (sortMode==='rating')    f.sort((a,b)=>b.rating-a.rating||a.name.localeCompare(b.name));
+  else if (sortMode==='name') f.sort((a,b)=>a.name.localeCompare(b.name));
+  else                        f.sort((a,b)=>a.src.localeCompare(b.src)||a.nr-b.nr);
+
+  document.getElementById('tableCount').textContent = f.length + ' Biere';
+  document.getElementById('beerTable').innerHTML = f.map((b,i)=>`
+    <div class="beer-row">
+      <div class="row-num">${i+1}</div>
+      <div class="row-main">
+        <div class="row-name">${b.name}</div>
+        <div class="row-brewery">${b.brauerei}</div>
+      </div>
+      <div class="row-stil">${b.stil}</div>
+      <div class="row-score ${sc(b.rating)}">${b.rating}</div>
+    </div>`).join('');
+}
+
+function renderStyleChart() {
+  const map = {};
+  beers.forEach(b=>{ if(b.stil==='Unbekannt') return; if(!map[b.stil]) map[b.stil]=[]; map[b.stil].push(b.rating); });
+  const avgs = Object.entries(map)
+    .map(([s,rs])=>({stil:s, avg:rs.reduce((a,r)=>a+r,0)/rs.length, count:rs.length}))
+    .sort((a,b)=>b.avg-a.avg).slice(0,16);
+  document.getElementById('styleChart').innerHTML = avgs.map((s,i)=>`
+    <div class="chart-row">
+      <div class="chart-label">${s.stil} (${s.count}×)</div>
+      <div class="chart-track"><div class="chart-fill" style="width:${(s.avg/5*100).toFixed(1)}%;animation-delay:${i*0.04}s"></div></div>
+      <div class="chart-val ${sc(Math.round(s.avg*2)/2)}">${s.avg.toFixed(1)}</div>
+    </div>`).join('');
+}
+
+renderStats();
+renderTopFlop();
+renderStyleFilter();
+renderTable();
+renderStyleChart();
+</script>
+</body>
+</html>
