@@ -4,132 +4,122 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>twoandahalvehahn – Biertalk Statistik</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/halvehahn.png">
+<link rel="preload" href="assets/fonts/londrina-solid-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:"Londrina Solid";font-weight:300;font-display:swap;src:url("assets/fonts/londrina-solid-latin-300-normal.woff2") format("woff2")}
+  @font-face{font-family:"Londrina Solid";font-weight:900;font-display:swap;src:url("assets/fonts/londrina-solid-latin-900-normal.woff2") format("woff2")}
   :root {
-    --gold: #EAA73A;
-    --gold-dark: #C8871A;
-    --gold-light: #F5C96A;
-    --black: #0F0C07;
-    --dark: #1A1208;
-    --mid: #2A1D0C;
-    --card: #231808;
-    --white: #FAFAF5;
-    --cream: #F2E8D0;
-    --muted: #8A7A60;
-    --green: #4CAF50;
-    --red: #E53935;
+    --gelb: #EAA73A;
+    --schwarz: #000;
+    --weiss: #fff;
+    --schaum: #FFF6E3;
+    --linie: rgba(0,0,0,.14);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { background: var(--black); color: var(--cream); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
-  body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; }
+  body { background: var(--gelb); color: var(--schwarz); font-family: "Londrina Solid", system-ui, sans-serif; font-weight: 300; line-height: 1.15; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
 
-  nav { position: sticky; top: 0; z-index: 100; background: rgba(15,12,7,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(234,167,58,0.15); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 56px; }
-  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold); letter-spacing: 1px; }
-  .nav-logo span { color: var(--cream); }
-  .nav-links { display: flex; gap: 24px; list-style: none; }
-  .nav-links a { color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; transition: color 0.2s; }
-  .nav-links a:hover { color: var(--gold); }
+  nav { position: sticky; top: 0; z-index: 100; background: var(--gelb); border-bottom: 2px solid var(--schwarz); padding: 0 clamp(16px,4.7vw,68px); display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+  .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 900; font-size: 26px; }
+  .nav-logo img { width: 44px; height: auto; }
+  .nav-links { display: flex; gap: 10px; list-style: none; }
+  .nav-links a { display: block; background: var(--schwarz); color: var(--gelb); text-decoration: none; font-size: 20px; padding: 5px 14px; border-radius: 10px; transition: transform .15s; }
+  .nav-links a:hover { transform: translateY(-2px); }
 
-  .hero { position: relative; padding: 80px 32px 64px; text-align: center; overflow: hidden; }
-  .hero::before { content: 'BIERTALK'; position: absolute; font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 22vw, 260px); color: rgba(234,167,58,0.04); top: 50%; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; letter-spacing: 8px; }
-  .hero-tag { display: inline-block; border: 1px solid rgba(234,167,58,0.4); color: var(--gold); font-size: 11px; letter-spacing: 4px; text-transform: uppercase; padding: 5px 16px; border-radius: 20px; margin-bottom: 20px; }
-  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 10vw, 96px); line-height: 0.95; color: var(--white); letter-spacing: 2px; margin-bottom: 8px; }
-  .hero h1 em { color: var(--gold); font-style: normal; }
-  .hero-sub { font-size: 15px; color: var(--muted); margin-top: 16px; }
-  .hero-divider { width: 48px; height: 2px; background: var(--gold); margin: 24px auto 0; border-radius: 2px; }
+  .hero { padding: 64px 20px 24px; text-align: center; }
+  .hero-tag { font-size: 22px; margin-bottom: 8px; }
+  .hero h1 { font-weight: 900; text-transform: uppercase; font-size: clamp(64px, 12vw, 150px); line-height: .85; }
+  .hero h1 em { font-style: normal; color: var(--schaum); }
+  .hero-sub { font-size: 24px; margin-top: 16px; }
+  .hero-back { display: inline-block; margin-top: 22px; font-size: 20px; }
 
   .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
-  section { padding: 64px 0; }
-  .section-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 32px; }
-  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--white); letter-spacing: 2px; }
-  .section-count { font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
-  .section-line { flex: 1; height: 1px; background: rgba(234,167,58,0.12); }
+  section { padding: 48px 0; scroll-margin-top: 80px; }
+  .section-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+  .section-title { font-weight: 900; font-size: clamp(40px, 5vw, 64px); text-transform: uppercase; line-height: .9; }
+  .section-count { font-size: 20px; }
+  .section-line { flex: 1; height: 2px; background: var(--schwarz); align-self: center; }
 
   /* STATS */
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .stat-card { background: var(--card); border: 1px solid rgba(234,167,58,0.12); border-radius: 14px; padding: 24px 16px; text-align: center; transition: border-color 0.2s, transform 0.2s; }
-  .stat-card:hover { border-color: rgba(234,167,58,0.3); transform: translateY(-2px); }
-  .stat-n { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--gold); line-height: 1; margin-bottom: 4px; }
-  .stat-l { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .stat-card { background: var(--schwarz); color: var(--gelb); border-radius: 10px; padding: 22px 14px; text-align: center; transition: transform .15s; }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-n { font-weight: 900; font-size: 52px; line-height: 1; margin-bottom: 6px; }
+  .stat-l { font-size: 18px; color: var(--schaum); }
 
   /* TOP / FLOP */
   .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  @media (max-width: 640px) { .tf-grid { grid-template-columns: 1fr; } }
-  .tf-section h3 { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-  .tf-section.top h3 { color: var(--green); }
-  .tf-section.flop h3 { color: var(--red); }
-  .tf-item { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid rgba(234,167,58,0.08); border-radius: 10px; padding: 13px 16px; margin-bottom: 8px; transition: border-color 0.2s; }
-  .tf-item:hover { border-color: rgba(234,167,58,0.25); }
-  .tf-rank { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--muted); min-width: 28px; text-align: center; }
-  .tf-info { flex: 1; }
-  .tf-name { font-size: 14px; font-weight: 500; color: var(--cream); line-height: 1.2; }
-  .tf-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .tf-score { font-family: 'Bebas Neue', sans-serif; font-size: 26px; min-width: 36px; text-align: right; }
-  .tf-section.top .tf-score { color: var(--green); }
-  .tf-section.flop .tf-score { color: var(--red); }
+  @media (max-width: 700px) { .tf-grid { grid-template-columns: 1fr; } }
+  .tf-section h3 { font-weight: 900; font-size: 34px; text-transform: uppercase; margin-bottom: 12px; }
+  .tf-item { display: flex; align-items: center; gap: 12px; background: var(--weiss); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+  .tf-rank { font-weight: 900; font-size: 30px; min-width: 28px; text-align: center; }
+  .tf-info { flex: 1; min-width: 0; }
+  .tf-name { font-size: 21px; line-height: 1.1; }
+  .tf-meta { font-size: 16px; opacity: .65; margin-top: 2px; }
+
+  /* Wertung als Badge */
+  .score { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; padding: 4px 10px; border-radius: 10px; font-weight: 900; font-size: 26px; line-height: 1; background: var(--schwarz); color: var(--gelb); }
+  .score.hoch { background: var(--schwarz); color: var(--gelb); }
+  .score.mittel { background: var(--schaum); color: var(--schwarz); box-shadow: inset 0 0 0 2px var(--schwarz); }
+  .score.tief { background: var(--weiss); color: var(--schwarz); box-shadow: inset 0 0 0 2px var(--schwarz); }
 
   /* TABLE */
-  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
-  .search-box { flex: 1; min-width: 200px; background: var(--card); border: 1px solid rgba(234,167,58,0.2); color: var(--cream); padding: 9px 18px; border-radius: 24px; font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s; }
-  .search-box:focus { border-color: var(--gold); }
-  .search-box::placeholder { color: var(--muted); }
-  .sort-btns { display: flex; gap: 6px; }
-  .sort-btn { background: transparent; border: 1px solid rgba(234,167,58,0.2); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 11px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.18s; white-space: nowrap; }
-  .sort-btn:hover { border-color: var(--gold); color: var(--gold); }
-  .sort-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(234,167,58,0.08); }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .search-box { flex: 1; min-width: 220px; background: var(--weiss); border: 0; color: var(--schwarz); padding: 9px 20px; border-radius: 10px; font: inherit; font-size: 22px; outline: none; }
+  .search-box::placeholder { color: var(--schwarz); opacity: .55; }
+  .search-box:focus { box-shadow: 0 0 0 3px var(--schwarz); }
+  .sort-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sort-btn, .style-chip { background: transparent; border: 2px solid var(--schwarz); color: var(--schwarz); padding: 5px 14px; border-radius: 10px; font: inherit; font-size: 19px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+  .sort-btn:hover, .style-chip:hover { background: var(--schaum); }
+  .sort-btn.active, .style-chip.active { background: var(--schwarz); color: var(--gelb); }
 
   .beer-table { display: grid; gap: 6px; }
-  .beer-row { display: grid; grid-template-columns: 36px 1fr auto auto; align-items: center; gap: 12px; background: var(--card); border: 1px solid rgba(234,167,58,0.07); border-radius: 10px; padding: 12px 16px; transition: all 0.18s; }
-  .beer-row:hover { border-color: rgba(234,167,58,0.25); background: #2A1D0C; }
-  .row-num { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: rgba(234,167,58,0.3); text-align: center; }
-  .row-main .row-name { font-size: 14px; font-weight: 500; color: var(--cream); line-height: 1.2; }
-  .row-main .row-brewery { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .row-stil { display: inline-block; background: rgba(234,167,58,0.08); border: 1px solid rgba(234,167,58,0.15); color: rgba(234,167,58,0.7); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
-  .row-score { font-family: 'Bebas Neue', sans-serif; font-size: 24px; text-align: right; min-width: 40px; }
+  .beer-row { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: 14px; background: var(--weiss); border-radius: 10px; padding: 10px 16px; }
+  .row-num { font-weight: 900; font-size: 22px; opacity: .35; text-align: center; }
+  .row-name { font-size: 21px; line-height: 1.1; }
+  .row-brewery { font-size: 16px; opacity: .65; margin-top: 2px; }
+  .row-stil { background: var(--schaum); font-size: 16px; padding: 4px 12px; border-radius: 10px; white-space: nowrap; }
 
-  /* STYLE FILTER */
   .style-filter-wrap { margin-bottom: 16px; }
   .style-filter-chips { display: flex; gap: 7px; flex-wrap: wrap; }
-  .style-chip { background: transparent; border: 1px solid rgba(234,167,58,0.2); color: var(--muted); padding: 5px 12px; border-radius: 20px; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.18s; white-space: nowrap; }
-  .style-chip:hover { border-color: var(--gold); color: var(--gold); }
-  .style-chip.active { background: rgba(234,167,58,0.15); border-color: var(--gold); color: var(--gold); font-weight: 600; }
-  .style-chip.all.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
 
   /* STYLE CHART */
   .style-chart { display: grid; gap: 10px; }
-  .chart-row { display: grid; grid-template-columns: 190px 1fr 48px; align-items: center; gap: 12px; }
-  .chart-label { font-size: 11px; color: var(--muted); text-align: right; }
-  .chart-track { height: 18px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
-  .chart-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); animation: grow 0.9s cubic-bezier(0.16,1,0.3,1) forwards; transform-origin: left; transform: scaleX(0); }
+  .chart-row { display: grid; grid-template-columns: 220px 1fr 54px; align-items: center; gap: 12px; }
+  .chart-label { font-size: 18px; text-align: right; }
+  .chart-track { height: 22px; background: var(--schaum); border-radius: 6px; overflow: hidden; }
+  .chart-fill { height: 100%; border-radius: 6px; background: var(--schwarz); animation: grow 0.9s cubic-bezier(0.16,1,0.3,1) forwards; transform-origin: left; transform: scaleX(0); }
   @keyframes grow { to { transform: scaleX(1); } }
-  .chart-val { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); }
+  .chart-val { font-weight: 900; font-size: 26px; }
 
-  footer { border-top: 1px solid rgba(234,167,58,0.1); padding: 40px 32px; text-align: center; }
-  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--gold); margin-bottom: 8px; }
-  .footer-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  footer { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; padding: 64px 20px 34px; font-size: 22px; }
+  footer a { text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer img { width: 21px; height: auto; }
+  .footer-note { width: 100%; text-align: center; font-size: 17px; opacity: .7; }
 
-  .s5{color:#4CAF50} .s45{color:#8BC34A} .s4{color:#EAA73A} .s35{color:#FF9800} .s3{color:#FF9800} .s25{color:#FF5722} .s2{color:#F44336} .s15{color:#E53935} .s1{color:#E53935} .s0{color:#B71C1C}
-
-  @media (max-width: 700px) {
-    .beer-row { grid-template-columns: 28px 1fr auto; }
+  @media (max-width: 760px) {
+    nav { height: 64px; }
+    .nav-logo span { display: none; }
+    .nav-links a { font-size: 17px; padding: 4px 10px; }
+    .beer-row { grid-template-columns: 30px 1fr auto; gap: 10px; }
     .row-stil { display: none; }
-    nav { padding: 0 16px; }
-    .nav-links { display: none; }
     .container { padding: 0 16px; }
-    .hero { padding: 48px 16px 40px; }
-    .chart-row { grid-template-columns: 110px 1fr 42px; }
-    .chart-label { font-size: 9px; }
+    .hero { padding: 40px 16px 8px; }
+    .chart-row { grid-template-columns: 120px 1fr 44px; }
+    .chart-label { font-size: 15px; }
   }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } .chart-fill { transform: none; } }
 </style>
 </head>
 <body>
 
 <nav>
-  <div class="nav-logo">two<span>and</span>ahalvehahn</div>
+  <a class="nav-logo" href="https://twoandahalvehahn.de"><img src="assets/halvehahn.png" alt="" width="59" height="63"><span>twoandahalvehahn</span></a>
   <ul class="nav-links">
-    <li><a href="#stats">Stats</a></li>
     <li><a href="#topflop">Top & Flop</a></li>
     <li><a href="#alle">Alle Biere</a></li>
     <li><a href="#stile">Stile</a></li>
@@ -137,10 +127,10 @@
 </nav>
 
 <div class="hero">
-  <div class="hero-tag">Podcast · Kategorie</div>
+  <p class="hero-tag">Die Statistik zum</p>
   <h1>Bier<em>talk</em></h1>
-  <p class="hero-sub">Alle verkosteten Biere aus der Kategorie Biertalk</p>
-  <div class="hero-divider"></div>
+  <p class="hero-sub">Alle Biere, die wir im Podcast getrunken und bewertet haben – ehrlich, von 0 bis 5.</p>
+  <a class="hero-back" href="https://twoandahalvehahn.de">← Zurück zum Podcast</a>
 </div>
 
 <div class="container">
@@ -187,6 +177,7 @@
   <section id="stile">
     <div class="section-header">
       <div class="section-title">Bierstile</div>
+      <div class="section-count">Ø Wertung je Stil</div>
       <div class="section-line"></div>
     </div>
     <div class="style-chart" id="styleChart"></div>
@@ -195,8 +186,12 @@
 </div>
 
 <footer>
-  <div class="footer-logo">twoandahalvehahn</div>
-  <div class="footer-sub">Biertalk · Bewertungen auf einer Skala von 0–5</div>
+  <a href="https://twoandahalvehahn.de">twoandahalvehahn.de</a>
+  <img src="assets/halvehahn.png" alt="" width="21" height="23">
+  <a href="https://www.instagram.com/2andahalvehahn/" target="_blank" rel="noopener">Instagram</a>
+  <img src="assets/halvehahn.png" alt="" width="21" height="23">
+  <a href="https://twoandahalvehahn.de/impressum.html">Impressum</a>
+  <p class="footer-note">Alkohol bewusst genießen!</p>
 </footer>
 
 <script>
@@ -367,9 +362,10 @@ function getStilGroup(stil) {
   return 'Sonstige';
 }
 
+const fmt = n => String(n).replace('.', ',');
+
 function sc(r) {
-  const m={5:'s5',4.5:'s45',4:'s4',3.5:'s35',3:'s3',2.5:'s25',2:'s2',1.5:'s15',1:'s1',0:'s0'};
-  return m[r]||'s3';
+  return r >= 4 ? 'score hoch' : r >= 2.5 ? 'score mittel' : 'score tief';
 }
 
 function renderStats() {
@@ -382,10 +378,10 @@ function renderStats() {
   const braus = [...new Set(beers.map(b=>b.brauerei))].filter(s=>s!=='Unbekannt').length;
   document.getElementById('statsGrid').innerHTML = [
     {n:total,       l:'Biere getestet'},
-    {n:avg+' / 5',  l:'Ø Bewertung'},
+    {n:avg.replace('.',','),  l:'Ø Bewertung'},
     {n:fives,       l:'Perfekte 5er'},
-    {n:top,         l:'Top-Biere ≥4.5'},
-    {n:flops,       l:'Flops ≤1'},
+    {n:top,         l:'Top-Biere ab 4,5'},
+    {n:flops,       l:'Flops bis 1'},
     {n:styles,      l:'Bierstile'},
     {n:braus,       l:'Brauereien'},
   ].map(c=>`<div class="stat-card"><div class="stat-n">${c.n}</div><div class="stat-l">${c.l}</div></div>`).join('');
@@ -403,7 +399,7 @@ function renderTopFlop() {
         <div class="tf-name">${b.name}</div>
         <div class="tf-meta">${b.brauerei} · ${b.stil}</div>
       </div>
-      <div class="tf-score ${sc(b.rating)}">${b.rating}</div>
+      <div class="${sc(b.rating)}">${fmt(b.rating)}</div>
     </div>`).join('');
 
   document.getElementById('flop5').innerHTML = byFlop.slice(0,5).map((b,i)=>`
@@ -413,7 +409,7 @@ function renderTopFlop() {
         <div class="tf-name">${b.name}</div>
         <div class="tf-meta">${b.brauerei} · ${b.stil}</div>
       </div>
-      <div class="tf-score ${sc(b.rating)}">${b.rating}</div>
+      <div class="${sc(b.rating)}">${fmt(b.rating)}</div>
     </div>`).join('');
 }
 
@@ -461,21 +457,25 @@ function renderTable() {
         <div class="row-brewery">${b.brauerei}</div>
       </div>
       <div class="row-stil">${b.stil}</div>
-      <div class="row-score ${sc(b.rating)}">${b.rating}</div>
+      <div class="${sc(b.rating)}">${fmt(b.rating)}</div>
     </div>`).join('');
 }
 
 function renderStyleChart() {
   const map = {};
-  beers.forEach(b=>{ if(b.stil==='Unbekannt') return; if(!map[b.stil]) map[b.stil]=[]; map[b.stil].push(b.rating); });
+  beers.forEach(b => {
+    if (b.stil === 'Unbekannt') return;
+    const g = getStilGroup(b.stil);
+    (map[g] = map[g] || []).push(b.rating);
+  });
   const avgs = Object.entries(map)
-    .map(([s,rs])=>({stil:s, avg:rs.reduce((a,r)=>a+r,0)/rs.length, count:rs.length}))
-    .sort((a,b)=>b.avg-a.avg).slice(0,16);
-  document.getElementById('styleChart').innerHTML = avgs.map((s,i)=>`
+    .map(([g, rs]) => ({ g, avg: rs.reduce((a, r) => a + r, 0) / rs.length, count: rs.length }))
+    .sort((a, b) => b.avg - a.avg || b.count - a.count);
+  document.getElementById('styleChart').innerHTML = avgs.map((s, i) => `
     <div class="chart-row">
-      <div class="chart-label">${s.stil} (${s.count}×)</div>
+      <div class="chart-label">${s.g} · ${s.count} ${s.count === 1 ? 'Bier' : 'Biere'}</div>
       <div class="chart-track"><div class="chart-fill" style="width:${(s.avg/5*100).toFixed(1)}%;animation-delay:${i*0.04}s"></div></div>
-      <div class="chart-val ${sc(Math.round(s.avg*2)/2)}">${s.avg.toFixed(1)}</div>
+      <div class="chart-val">${fmt(s.avg.toFixed(1))}</div>
     </div>`).join('');
 }
 
